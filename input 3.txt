@@ -1,0 +1,63 @@
+BUDGET-CONSTRAINED ADAPTIVE MODEL ESCALATION
+Client requirements and data dictionary
+
+CONTEXT
+A fictional emergency department analytics team has a lightweight prediction
+model and a more expensive secondary model. Its current uncertainty-based
+escalation policy does not consistently reduce missed deterioration events.
+Investigate where secondary inference is useful and whether a better allocation
+policy can be developed without retraining either model.
+
+DATA
+input 1.py — existing lightweight-only and uncertainty-based evaluation baseline.
+input 2.csv — 3,200 simulated paired model prediction records. No real patient
+records, identifiers, or clinical outcomes are included. Model probabilities and
+binary outcomes are simulated to illustrate differences in incremental predictive
+benefit across pre-inference data-completeness groups.
+
+Columns:
+ encounter_id: unique fictional encounter ID.
+ date: encounter timestamp.
+ cohort: development (1,200), validation (1,000), or test (1,000).
+ group: full or partial data completeness, known before inference.
+ light: existing lightweight-model estimated probability, between 0 and 1.
+ heavy: existing secondary-model estimated probability, between 0 and 1.
+ y: simulated deterioration within the next 24 hours (1=yes, 0=no).
+
+PREDICTION AND ROUTING REQUIREMENTS
+- Use the existing fixed probability threshold of 0.5 for this simulation.
+- A routed encounter uses its secondary prediction instead of the lightweight
+  prediction. Otherwise retain the lightweight prediction.
+- At decision time, the routing policy may use only primary risk, completeness
+  and chronological information, not the encounter's secondary prediction or y.
+  Paired historical predictions and outcomes may be analyzed on development.
+- A retrospective replay evaluates a routing mask against the paired model
+  predictions; it does not train the models or measure real runtime latency.
+- Analyze how conditional secondary-model benefit varies by completeness and
+  primary-risk range. Examine both gains and regressions and show sample support.
+- Require at least 40 historical encounters to rely on a group-specific gain
+  estimate. Use an appropriate pooled fallback when group support is insufficient.
+- Maximum secondary-model processing is 20% of each validation/test cohort
+  (200 requests per 1,000 encounters). Fewer requests are allowed.
+- Break priority ties by chronological order and then encounter_id.
+- Missing a deterioration event has a hypothetical penalty of 5; a false alert
+  has a penalty of 1. Weighted cost = 5 * missed events + false alerts.
+  These are research scenario assumptions, not clinical recommendations.
+- Report total requests, missed events, false alerts, and missed events separately
+  for full and partial data-completeness groups, along with weighted cost.
+- On validation, reject any strategy if either group's missed counts exceed the
+  lightweight-only reference or the request capacity is exceeded.
+- Choose an eligible strategy with the lowest weighted cost; prefer fewer
+  requests on a cost tie. Retain lightweight-only if no alternative improves it.
+- Lock the policy after validation and evaluate the original and selected policy
+  on the chronological test cohort without any further tuning. Report any
+  constraint breach honestly rather than changing the locked policy.
+- Observe the full 24-hour outcome window between adjacent cohorts.
+- Deliver a reproducible Python implementation with a historical-benefit
+  diagnostic visualization and findings, and a CSV of comparative validation
+  and held-out test metrics.
+
+PROVENANCE
+All three inputs were AI-generated before recording for this fictional research
+exercise. These simulated data are not evidence of clinical validity or actual
+computational savings; the request count is a proxy for resource use.

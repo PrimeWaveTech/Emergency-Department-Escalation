@@ -1,0 +1,7 @@
+cohort,policy,requests,missed,false_alerts,full,partial,cost,ok,selected
+validation,base,0,151,82,82,69,837,True,False
+validation,uncertain,200,141,92,85,56,797,False,False
+validation,pool,200,120,116,74,46,716,True,False
+validation,group,200,106,105,82,24,635,True,True
+test,base,0,164,102,88,76,922,True,False
+test,group,200,106,123,88,18,653,True,True
